@@ -28,7 +28,7 @@ class SalusThermostat(CoordinatorEntity[SalusCoordinator], ClimateEntity):
     """Zone 1 retains the exact legacy name/unique ID; zone 2 has its own ID."""
 
     _attr_has_entity_name = True
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_min_temp = MIN_TEMP
     _attr_max_temp = MAX_TEMP
     _attr_target_temperature_step = TEMP_STEP
@@ -65,12 +65,18 @@ class SalusThermostat(CoordinatorEntity[SalusCoordinator], ClimateEntity):
         return [manual] if self.coordinator.zone_state(self.zone).mode != Mode.OFF else [HVACMode.OFF]
 
     @property
-    def current_temperature(self):
+    def native_current_temperature(self):
         return self.coordinator.zone_state(self.zone).current_temperature
 
     @property
-    def target_temperature(self):
+    def native_target_temperature(self):
         return self.coordinator.zone_state(self.zone).target_temperature
+
+    # Home Assistant before 2026.11 reads the legacy names.
+    if not hasattr(ClimateEntity, "native_temperature_unit"):
+        _attr_temperature_unit = _attr_native_temperature_unit
+        current_temperature = native_current_temperature
+        target_temperature = native_target_temperature
 
     @property
     def hvac_mode(self):

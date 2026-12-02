@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
-from ha_stubs import HAError, interfaces
+from ha_stubs import HAError, LegacyClimateEntity, interfaces
 from support import load
 from test_api import LOGIN, Response, Session
 
@@ -20,6 +20,8 @@ with interfaces():
     binary = load("binary_sensor")
     sensor = load("sensor")
     flow = load("config_flow")
+with interfaces(climate_entity=LegacyClimateEntity):
+    legacy_climate = load("climate")
 
 
 def attrs(**values):
@@ -185,6 +187,35 @@ class TestMultiModelCoordinator(unittest.IsolatedAsyncioTestCase):
             await self.coordinator.async_set_mode(model.Mode.OFF, zone="B")
         self.assertEqual(self.client.async_set_attribute.await_args_list[-1].args, ("99", "B89", "1"))
         self.assertEqual(self.coordinator.zone_state("B").mode, model.Mode.OFF)
+
+    async def test_native_climate_temperatures_and_zone_two_setpoint(self):
+        self.client.async_get_attributes.return_value = IT500_DUAL
+        await self.coordinator.async_config_entry_first_refresh()
+        a = climate.SalusThermostat(self.coordinator, "Salus")
+        b = climate.SalusThermostat(self.coordinator, "Salus", "B")
+        self.assertEqual(a.native_temperature_unit, "°C")
+        self.assertEqual((a.native_current_temperature, a.native_target_temperature), (20.8, 22.0))
+        self.assertEqual((b.native_current_temperature, b.native_target_temperature), (21.3, 22.4))
+        self.assertEqual((a._attr_min_temp, a._attr_max_temp, a._attr_target_temperature_step), (5, 35, 0.1))
+        for name in ("current_temperature", "target_temperature", "temperature_unit"):
+            self.assertNotIn(name, vars(climate.SalusThermostat))
+            self.assertNotIn(f"_attr_{name}", vars(climate.SalusThermostat))
+
+        now = int(time.time() * 1000)
+        self.client.async_get_attributes.return_value = {
+            **IT500_DUAL, "B85": api.Attribute("2250", now), "B88": api.Attribute("1", now),
+        }
+        with patch.object(coordination.asyncio, "sleep", new=AsyncMock()):
+            await b.async_set_temperature(temperature=22.5)
+        writes = [c.args[1:] for c in self.client.async_set_attribute.await_args_list]
+        self.assertEqual(writes, [("F", "1"), ("B85", "2250"), ("B88", "1")])
+        self.assertEqual(b.native_target_temperature, 22.5)
+        self.assertEqual(a.native_target_temperature, 22.0)
+
+    async def test_pre_2026_11_climate_temperatures(self):
+        a = legacy_climate.SalusThermostat(self.coordinator, "Salus")
+        self.assertEqual(a.temperature_unit, "°C")
+        self.assertEqual((a.current_temperature, a.target_temperature), (20.8, 22.0))
 
     async def test_extra_zone_entities_have_unique_ids(self):
         self.client.async_get_attributes.return_value = IT500_DUAL

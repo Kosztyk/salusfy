@@ -33,6 +33,18 @@ class Entity:
     pass
 
 
+class ClimateEntity(Entity):
+    @property
+    def native_temperature_unit(self):
+        return self._attr_native_temperature_unit
+
+
+class LegacyClimateEntity(Entity):
+    @property
+    def temperature_unit(self):
+        return self._attr_temperature_unit
+
+
 class Restore:
     pass
 
@@ -127,7 +139,7 @@ class OptionsFlowWithReload(Flow):
 
 
 @contextmanager
-def interfaces():
+def interfaces(*, climate_entity=ClimateEntity):
     modules = {}
 
     def module(name, **attributes):
@@ -153,7 +165,7 @@ def interfaces():
     module("homeassistant.helpers.entity", EntityCategory=SimpleNamespace(DIAGNOSTIC="diagnostic", CONFIG="config"))
     module("homeassistant.helpers.restore_state", RestoreEntity=Restore)
     module("homeassistant.helpers.selector", TextSelector=lambda config: config, TextSelectorConfig=lambda **kwargs: kwargs, TextSelectorType=SimpleNamespace(PASSWORD="password"))
-    module("homeassistant.components.climate", ClimateEntity=Entity)
+    module("homeassistant.components.climate", ClimateEntity=climate_entity)
     module("homeassistant.components.climate.const", ClimateEntityFeature=Features, HVACAction=HVACAction, HVACMode=HVACMode)
     module("homeassistant.components.sensor", SensorEntity=Entity, SensorDeviceClass=SimpleNamespace(TEMPERATURE="temperature", DURATION="duration", BATTERY="battery"), SensorStateClass=SimpleNamespace(MEASUREMENT="measurement"))
     module("homeassistant.components.binary_sensor", BinarySensorEntity=Entity, BinarySensorDeviceClass=SimpleNamespace(BATTERY="battery"))

@@ -91,7 +91,7 @@ class TestEntities(unittest.TestCase):
     def test_climate_unique_id_is_unchanged(self):
         thermostat = climate.SalusThermostat(self.coordinator, "Salus Thermostat")
         self.assertEqual(thermostat._attr_unique_id, "Salus Thermostat_climate")
-        self.assertEqual(thermostat.current_temperature, 20.5)
+        self.assertEqual(thermostat.native_current_temperature, 20.5)
 
     def test_missing_temperature_returns_none_and_is_unavailable(self):
         self.coordinator.data = model.decode({})

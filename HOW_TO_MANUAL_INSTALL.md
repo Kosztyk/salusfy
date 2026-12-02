@@ -1,6 +1,6 @@
-# Salusfy v1.2.4 — Manual installation / domain migration
+# Salus Cloud Native installation and migration
 
-This guide covers **Salusfy v1.2.4**, which retains the v1.2.3 controls and moves the integration to `salus_cloud_native` to avoid a domain collision. Existing `salus` installations require manual migration.
+For an upgrade from v1.2.4 to **v1.2.5**, update the existing `salus_cloud_native` integration and restart Home Assistant. Your existing configuration entry and entities carry over. If your installation still uses the older `salus` domain, follow the migration steps below.
 
 ## HACS installation (recommended)
 
@@ -86,10 +86,12 @@ Depending on the attributes actually returned by your particular thermostat:
 
 ## 6. Rollback
 
-To roll back, restore your full Home Assistant backup and previous Salusfy `salus` package/config entry together, or reinstall a known working older release and re-add its legacy entry. **Do not overwrite or delete another integration that uses `custom_components/salus/`.** Undo any entity-ID/dashboard changes separately if required. When reporting issues, include model and Home Assistant versions and redacted logs; never share account passwords, tokens or device identifiers.
+For an upgrade from v1.2.4, reinstall v1.2.4 and restart Home Assistant. To reverse a migration from the legacy `salus` domain, restore the Home Assistant backup that includes your previous integration and configuration entry. **Do not overwrite or delete another integration that uses `custom_components/salus/`.** Undo any entity-ID/dashboard changes separately if required. When reporting issues, include model and Home Assistant versions and redacted logs; never share account passwords, tokens or device identifiers.
 
 ## Scope of validation
 
-The v1.2.4 release retains the v1.2.3 control implementation, which was checked statically against the uploaded **iT500 Plus 2.2.1** and **RT310i 2.2.1** Android apps, and with offline integration regression tests. **A real RT310i owner also confirmed successful operation:** after installing the supplied v1.2.2 build for [issue #8](https://github.com/Kosztyk/salusfy/issues/8), `bthamburg` [reported on October 28, 2026](https://github.com/Kosztyk/salusfy/issues/8#issuecomment-6474946410): “Wow, thank you for the fast answer. Works perfect.”
+For v1.2.5, the climate change was tested with Home Assistant's temperature display and service handlers for both zones. The test simulated SALUS cloud responses. The [validation notes](VALIDATION.md#v125-climate-temperature-tests) list the Core versions and the setpoint checked.
+
+Earlier controls were checked against the **iT500 Plus 2.2.1** and **RT310i 2.2.1** Android apps and exercised with offline tests. **A real RT310i owner also confirmed successful operation:** after installing the supplied v1.2.2 build for [issue #8](https://github.com/Kosztyk/salusfy/issues/8), `bthamburg` [reported on October 28, 2026](https://github.com/Kosztyk/salusfy/issues/8#issuecomment-6474946410): “Wow, thank you for the fast answer. Works perfect.”
 
 **SALUS iT500, firmware 11.7:** repository maintainer and device owner `Kosztyk` confirmed successful real-device testing of **all implemented controls**, including zone-one and zone-two setpoints, operating modes and scheduled overrides, plus hot-water mode and boost. This confirmation was recorded on November 2, 2026. The [validation notes](VALIDATION.md#successful-real-device-test-it500) record the successful setpoint/mode/override, zone-two, hot-water mode and boost paths explicitly. The RT310i and iT500 reports are separate real-device evidence in addition to the offline tests. Existing basic controls and historical entity identifiers have been kept; these confirmations do not imply that every SALUS model or firmware has been tested.

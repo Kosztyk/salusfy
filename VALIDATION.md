@@ -18,6 +18,8 @@ Security: Never include credentials or account/device identifiers in shared issu
 
 ## v1.2.5 climate temperature tests
 
+HACS ran all 10 checks on the v1.2.5 release commit. Hassfest, packaging and all 95 offline tests passed. [Release validation](https://github.com/Kosztyk/salusfy/actions/runs/46966210130)
+
 The original v1.2.4 climate entity emitted three deprecation warnings on Home Assistant Core 2026.11.2. The patched entity emitted none in the same import and service tests.
 
 The compatibility checks exercised the real Core climate state and service handlers on **2025.8.0, 2026.10.2, 2026.11.2, 2026.11.3 and 2026.12.0**, using a simulated SALUS cloud connection. Both zones reported their own current and target temperatures and exposed the expected limits and step in metric and US configurations. A service call for **68 °F** produced the SALUS setpoint **20 °C**, encoded as `2000` for `A85` or `B85` according to the zone. The hardware reports below document earlier releases. [Climate API fix](https://github.com/Kosztyk/salusfy/pull/10)

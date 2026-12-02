@@ -1,6 +1,9 @@
 {
   "domain": "salus_cloud_native",
   "name": "Salus Cloud Native",
+  "categories": [
+    "climate.thermostats_heating"
+  ],
   "codeowners": [
     "@Kosztyk"
   ],

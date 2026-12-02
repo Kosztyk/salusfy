@@ -15,5 +15,5 @@ class TestPackaging(unittest.TestCase):
         import json
         manifest=json.loads((ROOT/"custom_components/salus_cloud_native/manifest.json").read_text())
         self.assertEqual(manifest["domain"],"salus_cloud_native")
-        self.assertEqual(manifest["version"],"1.2.4")
+        self.assertEqual(manifest["version"],"1.2.5")
 if __name__=="__main__":unittest.main()

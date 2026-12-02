@@ -1,8 +1,8 @@
 # Salusfy — SALUS Cloud integration for Home Assistant
 
-Unofficial Home Assistant integration for SALUS devices registered with the **SALUS/Arrayent mobile cloud**, including **iT500** and **RT310i**. Version **1.2.4** retains the tested v1.2.3 functionality while using the distinct Home Assistant integration domain `salus_cloud_native` (display name **Salus Cloud Native**). The v1.2.2 implementation removes the old hard-coded iT500 device-type filter and uses the device's actual numeric type ID when retrieving its attributes. The retired `salus-it500.com` website is not used.
+**Salus Cloud Native** connects Home Assistant to SALUS thermostats registered with the SALUS/Arrayent mobile cloud, including iT500 and RT310i. The integration uses each device's reported type and attributes to discover its heating zones and controls. It requires Home Assistant 2025.8 or later.
 
-Requires Home Assistant 2025.8 or later.
+Version **1.2.5** fixes the climate temperature warnings on Home Assistant 2026.11 and later. Both heating zones now report native Celsius readings and setpoints so Home Assistant can display them in your configured unit. If you already use `salus_cloud_native`, update through HACS and restart Home Assistant. [Release notes](RELEASE_NOTES_1.2.5.md)
 
 ## Confirmed real-device testing
 
@@ -46,7 +46,7 @@ The integration moved to `custom_components/salus_cloud_native/` to avoid a file
 **The domain change is a breaking configuration migration.** Home Assistant stores the integration domain with each configuration entry; an entry created under `salus` is **not automatically converted** to `salus_cloud_native`. Updating only the Python files is insufficient. To migrate safely:
 
 1. Make a full Home Assistant backup and note/export your current Salusfy devices, entity IDs, custom names, dashboards, automations and any recorder/energy-history dependencies. Keep credentials available.
-2. Install or update Salusfy to v1.2.4 through HACS (or manually copy `custom_components/salus_cloud_native/`), then restart Home Assistant. The old `salus` integration folder may remain until explicitly removed.
+2. Install or update to the latest Salus Cloud Native release through HACS (or manually copy `custom_components/salus_cloud_native/`), then restart Home Assistant. The old `salus` integration folder may remain until explicitly removed.
 3. Add a **new** **Salus Cloud Native** config entry for each SALUS cloud device using your account credentials and device selection. Check that the new climate and sensor entities have accurate state. While both entries exist, avoid using automations to send competing commands to the same device.
 4. Once the new entry works, remove **only the old Salusfy config entry** created under `salus` in **Settings → Devices & services**. If the `salus` folder belongs exclusively to the old Salusfy installation, remove or uninstall that *old copy* after backing it up. **Do not remove `custom_components/salus/` if it belongs to the unrelated `homeassistant_salus` integration.** Restart Home Assistant.
 5. Compare the old and new entity IDs in **Settings → Devices & services → Entities**; use the entity rename UI to restore desired names/IDs once old registrations have been removed. Update automations, scripts, dashboards, notifications and statistics consumers that reference changed entity IDs. Do not edit `.storage` or rename a domain in configuration records manually.

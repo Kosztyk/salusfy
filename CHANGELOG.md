@@ -1,3 +1,10 @@
+# Changelog
+
+## 1.2.5 — Climate temperature API (2026-12-02)
+
+- Fixed three climate startup warnings on Home Assistant 2026.11 and later. Both thermostat zones now use the native temperature unit, current reading and target setpoint. [Issue #9](https://github.com/Kosztyk/salusfy/issues/9)
+- Kept compatibility with Home Assistant 2025.8 through 2026.10 and added regression tests for both API versions and zone-two setpoint writes.
+
 ## 1.2.4 — unique integration domain and migration guidance (2026-11-05)
 
 - Rename the **Home Assistant integration domain** from `salus` to **`salus_cloud_native`** and relocate the complete integration package to `custom_components/salus_cloud_native/`, resolving the HACS catalog collision with `homeassistant_salus`.
@@ -23,7 +30,6 @@
 - **RT310i successfully tested by a real device owner:** after installing the supplied v1.2.2 build for the discovery regression in [issue #8](https://github.com/Kosztyk/salusfy/issues/8), `bthamburg` [reported on October 28, 2026](https://github.com/Kosztyk/salusfy/issues/8#issuecomment-6474946410): “Wow, thank you for the fast answer. Works perfect.”
 - **iT500 real-device confirmation recorded November 2, 2026:** maintainer/device owner `Kosztyk` confirmed successful testing of all implemented controls on **SALUS iT500 firmware 11.7**, including zone-one and zone-two setpoints/modes/overrides, hot-water mode (`C42`) and boost (`C43`). See the [owner test report](VALIDATION.md#successful-real-device-test-it500). APK analysis/offline tests and real-device owner reports are separate evidence.
 
-# Changelog
 
 ## v1.2.1 — Authentication recovery
 - Reload explicitly after reauthentication following a failed initial setup.
